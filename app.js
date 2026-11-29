@@ -176,7 +176,7 @@ function initHeroTilt() {
    ========================================================================== */
 function initCardSpotlights() {
     const cards = document.querySelectorAll(
-        '.solution-card, .service-card, .feature-box-card, .partner-card, .case-card'
+        '.solution-card, .service-card, .feature-box-card, .partner-card, .diff-card, .case-card'
     );
     cards.forEach(card => {
         card.addEventListener('mousemove', (e) => {
@@ -192,7 +192,7 @@ function initCardSpotlights() {
    ========================================================================== */
 function initScrollReveal() {
     const targets = document.querySelectorAll(
-        '.solution-card, .service-card, .feature-box-card, .partner-card, .diff-item, .team-card, .case-card, .eco-pipeline'
+        '.solution-card, .service-card, .feature-box-card, .partner-card, .diff-card, .diff-command-panel, .team-card, .case-card, .eco-pipeline'
     );
     if (!targets.length) return;
 
