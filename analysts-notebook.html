@@ -8,7 +8,7 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://owl4tech.com/analysts-notebook.html">
 
-    <link rel="stylesheet" href="index.css?v=5">
+    <link rel="stylesheet" href="index.css?v=7">
 </head>
 <body>
 
@@ -145,46 +145,94 @@
         </div>
     </section>
 
-    <!-- Interactive Software Gallery -->
-    <section class="section-padding section-light">
+    <!-- Interactive Software Workbench Gallery -->
+    <section class="section-padding section-navy" id="galeria">
         <div class="container">
             <div class="text-center">
                 <span class="section-eyebrow">Visão do Produto</span>
                 <h2 class="section-title">Galeria do Software na Prática</h2>
                 <p class="section-lead">
-                    Selecione uma capacidade analítica para visualizar como o i2 Analyst’s Notebook organiza investigações complexas.
+                    Explore os módulos operacionais do i2 Analyst’s Notebook. Alterne entre as capacidades analíticas abaixo para inspecionar o ambiente em ação.
                 </p>
             </div>
 
-            <div class="gallery-grid">
-                <div class="gallery-visual">
-                    <img id="gallery-screenshot" src="assets/i2/anb-darkmode.png" alt="Interface oficial i2 Analyst's Notebook">
-                </div>
-
-                <div class="gallery-details-list">
-                    <div class="gallery-detail-item active">
-                        <h4 class="gallery-detail-title">Análise de Vínculos &amp; Dark Mode</h4>
-                        <p class="gallery-detail-desc">
+            <div class="workbench-layout">
+                <!-- Left: 4 Module Selector Cards -->
+                <div class="workbench-tabs">
+                    <button type="button" class="workbench-tab active">
+                        <div class="workbench-tab-header">
+                            <span class="workbench-tab-code">MOD-01</span>
+                        </div>
+                        <div class="workbench-tab-title">Análise de Vínculos &amp; Dark Mode</div>
+                        <p class="workbench-tab-desc">
                             Mapeamento multidimensional de entidades, ligações e listas filtráveis em alta densidade de informação.
                         </p>
-                    </div>
-                    <div class="gallery-detail-item">
-                        <h4 class="gallery-detail-title">Foco Evidencial &amp; Inspeção</h4>
-                        <p class="gallery-detail-desc">
-                            Rastreamento visual de pistas e correlação imediata de registros para instrução de inquéritos e auditorias.
+                    </button>
+
+                    <button type="button" class="workbench-tab">
+                        <div class="workbench-tab-header">
+                            <span class="workbench-tab-code">MOD-02 • AO VIVO</span>
+                        </div>
+                        <div class="workbench-tab-title">Operação Investigativa em Tempo Real</div>
+                        <p class="workbench-tab-desc">
+                            Navegação fluida por redes complexas, busca de caminhos mais curtos e correlação evidencial.
                         </p>
-                    </div>
-                    <div class="gallery-detail-item">
-                        <h4 class="gallery-detail-title">Análise de Rede Social (SNA)</h4>
-                        <p class="gallery-detail-desc">
-                            Identificação automática de nós centrais, intermediários financeiros e células operacionais.
+                    </button>
+
+                    <button type="button" class="workbench-tab">
+                        <div class="workbench-tab-header">
+                            <span class="workbench-tab-code">MOD-03</span>
+                        </div>
+                        <div class="workbench-tab-title">Inteligência Geoespacial &amp; Defesa</div>
+                        <p class="workbench-tab-desc">
+                            Correlação territorial de deslocamentos, ERBs e alvos integrados a centros de comando.
                         </p>
-                    </div>
-                    <div class="gallery-detail-item">
-                        <h4 class="gallery-detail-title">Operações de Inteligência &amp; Defesa</h4>
-                        <p class="gallery-detail-desc">
-                            Integração de inteligência geoespacial, monitoramento tático e comando operacional.
+                    </button>
+
+                    <button type="button" class="workbench-tab">
+                        <div class="workbench-tab-header">
+                            <span class="workbench-tab-code">MOD-04</span>
+                        </div>
+                        <div class="workbench-tab-title">Análise de Rede Social (SNA) &amp; IA</div>
+                        <p class="workbench-tab-desc">
+                            Cálculo automático de centralidade e intermediação para localizar líderes e operadores-chave.
                         </p>
+                    </button>
+                </div>
+
+                <!-- Right: Command-Center Application Window -->
+                <div class="workbench-frame">
+                    <div class="workbench-topbar">
+                        <div class="workbench-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span class="workbench-path" id="workbench-path">i2 ANB // MÓDULO: ANÁLISE DE VÍNCULOS</span>
+                        <span class="diff-live-pill">
+                            <span class="diff-live-dot"></span>
+                            MOTOR v10
+                        </span>
+                    </div>
+
+                    <div class="workbench-viewport">
+                        <img id="workbench-img" class="workbench-media-img" src="assets/i2/anb-darkmode.png" alt="Interface oficial i2 Analyst's Notebook">
+                        <video id="workbench-video" class="workbench-media-video" muted loop playsinline>
+                            <source src="assets/video/analyst-demo.mp4" type="video/mp4">
+                        </video>
+                    </div>
+
+                    <div class="workbench-hud">
+                        <div class="workbench-hud-item">
+                            <span>Capacidade Ativa</span>
+                            <strong id="hud-val-1">Grafos &amp; Associações</strong>
+                        </div>
+                        <div class="workbench-hud-item">
+                            <span>Interface</span>
+                            <strong id="hud-val-2">Dark Mode v10</strong>
+                        </div>
+                        <div class="workbench-hud-item">
+                            <span>Automação</span>
+                            <strong id="hud-val-3">Pathfinding Automático</strong>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -314,6 +362,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=5"></script>
+    <script src="app.js?v=7"></script>
 </body>
 </html>

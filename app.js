@@ -20,8 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.querySelector('.carousel-container')) {
         initEcoCarousel();
     }
-    if (document.querySelector('.gallery-details-list')) {
-        initGalleryTabs();
+    if (document.querySelector('.workbench-tabs')) {
+        initWorkbenchGallery();
     }
 
     // Duplicate client marquee items for seamless infinite scroll
@@ -235,7 +235,7 @@ function initPrecisionCursor() {
         dot.style.transform = `translate3d(${targetX - 2.5}px, ${targetY - 2.5}px, 0)`;
     }, { passive: true });
 
-    const interactiveSelector = 'a, button, .solution-card, .service-card, .gallery-detail-item, input, textarea, select';
+    const interactiveSelector = 'a, button, .solution-card, .service-card, .workbench-tab, .diff-card, input, textarea, select';
     document.addEventListener('mouseover', (e) => {
         if (e.target.closest(interactiveSelector)) {
             ring.classList.add('active');
@@ -515,33 +515,71 @@ function initEcoCarousel() {
 }
 
 /* ==========================================================================
-   ANALYST'S NOTEBOOK GALLERY TABS
+   ANALYST'S NOTEBOOK INTERACTIVE WORKBENCH GALLERY
    ========================================================================== */
-function initGalleryTabs() {
-    const tabItems = document.querySelectorAll('.gallery-detail-item');
-    const galleryImage = document.getElementById('gallery-screenshot');
+function initWorkbenchGallery() {
+    const tabs = document.querySelectorAll('.workbench-tab');
+    const imgEl = document.getElementById('workbench-img');
+    const videoEl = document.getElementById('workbench-video');
+    const pathEl = document.getElementById('workbench-path');
+    const hud1 = document.getElementById('hud-val-1');
+    const hud2 = document.getElementById('hud-val-2');
+    const hud3 = document.getElementById('hud-val-3');
 
-    if (!tabItems.length || !galleryImage) return;
+    if (!tabs.length || !imgEl) return;
 
-    const images = [
-        'assets/i2/anb-darkmode.png',
-        'assets/i2/anb-screenshot.png',
-        'assets/i2/anb-darkmode.png',
-        'assets/i2/battle-room.jpg'
+    const modules = [
+        {
+            type: 'image',
+            src: 'assets/i2/anb-darkmode.png',
+            path: 'i2 ANB // MÓDULO: ANÁLISE DE VÍNCULOS',
+            hud: ['Grafos & Associações', 'Dark Mode v10', 'Pathfinding Automático']
+        },
+        {
+            type: 'video',
+            src: 'assets/video/analyst-demo.mp4',
+            path: 'i2 ANB // MÓDULO: OPERAÇÃO EM TEMPO REAL',
+            hud: ['Fluxo Investigativo', 'Correlação Instantânea', 'Análise Evidencial']
+        },
+        {
+            type: 'image',
+            src: 'assets/i2/battle-room.jpg',
+            path: 'i2 ANB // MÓDULO: GEOESPACIAL & DEFESA',
+            hud: ['Plotagem Territorial', 'ERBs & Deslocamentos', 'Comando Operacional']
+        },
+        {
+            type: 'image',
+            src: 'assets/i2/anb-screenshot.png',
+            path: 'i2 ANB // MÓDULO: REDE SOCIAL (SNA) & IA',
+            hud: ['Centralidade & Líderes', 'Filtros Dinâmicos', 'Integração ECO + OSINT']
+        }
     ];
 
-    tabItems.forEach((tab, index) => {
+    tabs.forEach((tab, index) => {
         tab.addEventListener('click', () => {
-            tabItems.forEach(item => item.classList.remove('active'));
+            tabs.forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
 
-            const nextSrc = images[index % images.length];
-            if (galleryImage.getAttribute('src') !== nextSrc) {
-                galleryImage.style.opacity = '0.35';
+            const mod = modules[index % modules.length];
+            if (pathEl) pathEl.textContent = mod.path;
+            if (hud1) hud1.textContent = mod.hud[0];
+            if (hud2) hud2.textContent = mod.hud[1];
+            if (hud3) hud3.textContent = mod.hud[2];
+
+            if (mod.type === 'video' && videoEl) {
+                imgEl.style.opacity = '0';
+                videoEl.style.display = 'block';
+                videoEl.play().catch(() => {});
+            } else {
+                if (videoEl) {
+                    videoEl.pause();
+                    videoEl.style.display = 'none';
+                }
+                imgEl.style.opacity = '0.25';
                 setTimeout(() => {
-                    galleryImage.setAttribute('src', nextSrc);
-                    galleryImage.style.opacity = '1';
-                }, 180);
+                    imgEl.setAttribute('src', mod.src);
+                    imgEl.style.opacity = '1';
+                }, 150);
             }
         });
     });
