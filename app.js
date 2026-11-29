@@ -1,13 +1,21 @@
 /* ==========================================================================
-   OWL4TECH — ENTERPRISE INTERACTIVITY (VANILLA JS)
+   OWL4TECH — ENTERPRISE HIGH-TECH MOTION & INTERACTIVITY (VANILLA JS)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
     initMobileNav();
+    initHeaderScroll();
     initStatsCountUp();
     initContactForms();
     initDemoModal();
     initDynamicNavHighlight();
+
+    // High-Tech Motion & Mouse Reactivity
+    initHeroGraphCanvas();
+    initHeroTilt();
+    initCardSpotlights();
+    initScrollReveal();
+    initPrecisionCursor();
 
     if (document.querySelector('.carousel-container')) {
         initEcoCarousel();
@@ -22,6 +30,232 @@ document.addEventListener('DOMContentLoaded', () => {
         sliderTrack.innerHTML += sliderTrack.innerHTML;
     }
 });
+
+/* ==========================================================================
+   HEADER SCROLL ELEVATION
+   ========================================================================== */
+function initHeaderScroll() {
+    const header = document.querySelector('.main-header');
+    if (!header) return;
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+}
+
+/* ==========================================================================
+   HERO MOUSE-REACTIVE INTELLIGENCE GRAPH CANVAS
+   ========================================================================== */
+function initHeroGraphCanvas() {
+    const canvas = document.querySelector('.hero-graph-canvas');
+    if (!canvas) return;
+    const hero = canvas.closest('section');
+    if (!hero) return;
+
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let nodes = [];
+    const mouse = { x: null, y: null, radius: 190 };
+
+    const resize = () => {
+        const rect = hero.getBoundingClientRect();
+        width = canvas.width = rect.width;
+        height = canvas.height = rect.height;
+        const count = Math.min(60, Math.max(28, Math.floor((width * height) / 24000)));
+        nodes = Array.from({ length: count }, (_, i) => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: (Math.random() - 0.5) * 0.45,
+            r: i % 6 === 0 ? 2.6 : 1.7,
+            coral: i % 6 === 0
+        }));
+    };
+
+    hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+    });
+
+    hero.addEventListener('mouseleave', () => {
+        mouse.x = null;
+        mouse.y = null;
+    });
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    const animate = () => {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            n.x += n.vx;
+            n.y += n.vy;
+
+            if (n.x < 0 || n.x > width) n.vx *= -1;
+            if (n.y < 0 || n.y > height) n.vy *= -1;
+
+            // Connect node-to-node
+            for (let j = i + 1; j < nodes.length; j++) {
+                const m = nodes[j];
+                const dx = n.x - m.x;
+                const dy = n.y - m.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 135) {
+                    const alpha = (1 - dist / 135) * 0.22;
+                    ctx.strokeStyle = `rgba(96, 165, 250, ${alpha})`;
+                    ctx.lineWidth = 0.85;
+                    ctx.beginPath();
+                    ctx.moveTo(n.x, n.y);
+                    ctx.lineTo(m.x, m.y);
+                    ctx.stroke();
+                }
+            }
+
+            // Mouse telemetry attraction & link highlight
+            if (mouse.x !== null && mouse.y !== null) {
+                const dx = mouse.x - n.x;
+                const dy = mouse.y - n.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < mouse.radius) {
+                    const alpha = (1 - dist / mouse.radius) * 0.55;
+                    ctx.strokeStyle = n.coral
+                        ? `rgba(255, 85, 68, ${alpha})`
+                        : `rgba(40, 115, 255, ${alpha})`;
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(n.x, n.y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.stroke();
+
+                    // Gentle magnetic pull toward pointer
+                    n.x += dx * 0.004;
+                    n.y += dy * 0.004;
+                }
+            }
+
+            // Draw node
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = n.coral ? 'rgba(255, 85, 68, 0.85)' : 'rgba(147, 197, 253, 0.72)';
+            ctx.fill();
+        }
+
+        requestAnimationFrame(animate);
+    };
+
+    animate();
+}
+
+/* ==========================================================================
+   HERO 3D SHOWCASE TILT ON MOUSE MOVE
+   ========================================================================== */
+function initHeroTilt() {
+    const hero = document.querySelector('.hero-section, .inner-hero');
+    const frame = document.querySelector('.hero-showcase-frame');
+    if (!hero || !frame || !window.matchMedia('(pointer: fine)').matches) return;
+
+    hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        const xNorm = (e.clientX - rect.left) / rect.width - 0.5;
+        const yNorm = (e.clientY - rect.top) / rect.height - 0.5;
+        const rotY = xNorm * 9;
+        const rotX = -yNorm * 7;
+        frame.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+    });
+
+    hero.addEventListener('mouseleave', () => {
+        frame.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+}
+
+/* ==========================================================================
+   MOUSE-TRACKING SPOTLIGHT ON CARDS
+   ========================================================================== */
+function initCardSpotlights() {
+    const cards = document.querySelectorAll(
+        '.solution-card, .service-card, .feature-box-card, .partner-card, .case-card'
+    );
+    cards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+    });
+}
+
+/* ==========================================================================
+   SCROLL-TRIGGERED CHOREOGRAPHED MOTION REVEAL
+   ========================================================================== */
+function initScrollReveal() {
+    const targets = document.querySelectorAll(
+        '.solution-card, .service-card, .feature-box-card, .partner-card, .diff-item, .team-card, .case-card, .eco-pipeline'
+    );
+    if (!targets.length) return;
+
+    targets.forEach((el, idx) => {
+        el.classList.add('reveal-item');
+        el.style.transitionDelay = `${(idx % 4) * 70}ms`;
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('revealed');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    targets.forEach(el => observer.observe(el));
+}
+
+/* ==========================================================================
+   PRECISION TECH CURSOR RETICLE (DESKTOP ONLY)
+   ========================================================================== */
+function initPrecisionCursor() {
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    const ring = document.createElement('div');
+    ring.className = 'tech-cursor-ring';
+    const dot = document.createElement('div');
+    dot.className = 'tech-cursor-dot';
+    document.body.appendChild(ring);
+    document.body.appendChild(dot);
+
+    let targetX = -100, targetY = -100;
+    let ringX = -100, ringY = -100;
+
+    window.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        dot.style.transform = `translate3d(${targetX - 2.5}px, ${targetY - 2.5}px, 0)`;
+    }, { passive: true });
+
+    const interactiveSelector = 'a, button, .solution-card, .service-card, .gallery-detail-item, input, textarea, select';
+    document.addEventListener('mouseover', (e) => {
+        if (e.target.closest(interactiveSelector)) {
+            ring.classList.add('active');
+        }
+    });
+    document.addEventListener('mouseout', (e) => {
+        if (e.target.closest(interactiveSelector)) {
+            ring.classList.remove('active');
+        }
+    });
+
+    const loop = () => {
+        ringX += (targetX - ringX) * 0.16;
+        ringY += (targetY - ringY) * 0.16;
+        const offset = ring.classList.contains('active') ? 22 : 15;
+        ring.style.transform = `translate3d(${ringX - offset}px, ${ringY - offset}px, 0)`;
+        requestAnimationFrame(loop);
+    };
+    loop();
+}
 
 /* ==========================================================================
    MOBILE NAVIGATION DRAWER

@@ -285,10 +285,16 @@ ul {
     left: 0;
     width: 100%;
     z-index: 1000;
-    background-color: rgba(6, 13, 27, 0.94);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background-color: rgba(6, 13, 27, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border-dark);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.main-header.scrolled {
+    background-color: rgba(6, 13, 27, 0.97);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 .header-container {
@@ -421,29 +427,45 @@ ul {
 }
 
 /* ==========================================================================
-   HERO SECTION (FULL-BLEED ENTERPRISE)
+   HERO SECTION (VIDEO BACKGROUND + INTERACTIVE GRAPH + 3D TILT)
    ========================================================================== */
 .hero-section {
     position: relative;
     padding-top: 138px;
     padding-bottom: 90px;
-    min-height: 86vh;
+    min-height: 88vh;
     display: flex;
     align-items: center;
     background-color: var(--navy-950);
-    background-image:
-        linear-gradient(95deg, rgba(6, 13, 27, 0.96) 0%, rgba(11, 21, 40, 0.9) 52%, rgba(19, 37, 77, 0.78) 100%),
-        url('assets/i2/battle-room.jpg');
-    background-size: cover;
-    background-position: center;
     color: var(--text-white);
     overflow: hidden;
 }
 
-.hero-section::after {
-    content: '';
+.hero-video-bg {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0.58;
+    pointer-events: none;
+}
+
+.hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+        linear-gradient(100deg, rgba(6, 13, 27, 0.92) 0%, rgba(11, 21, 40, 0.78) 52%, rgba(19, 37, 77, 0.68) 100%),
+        linear-gradient(180deg, rgba(6, 13, 27, 0.35) 0%, rgba(6, 13, 27, 0.85) 100%);
+    pointer-events: none;
+}
+
+.hero-grid-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     background-image:
         linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
@@ -451,9 +473,18 @@ ul {
     pointer-events: none;
 }
 
+.hero-graph-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
 .hero-grid {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
     gap: 3.5rem;
@@ -528,14 +559,19 @@ ul {
 
 .hero-showcase {
     position: relative;
+    perspective: 1200px;
 }
 
 .hero-showcase-frame {
-    background-color: var(--navy-900);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    position: relative;
+    background-color: rgba(11, 21, 40, 0.85);
+    border: 1px solid rgba(96, 165, 250, 0.25);
     border-radius: var(--radius-md);
     padding: 0.65rem;
-    box-shadow: var(--shadow-dark-lg);
+    box-shadow: var(--shadow-dark-lg), 0 0 40px rgba(40, 115, 255, 0.14);
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+    will-change: transform;
 }
 
 .hero-showcase-frame img {
@@ -1353,10 +1389,17 @@ textarea.form-input {
    PRODUCT PAGES (ANALYST'S NOTEBOOK & ECO)
    ========================================================================== */
 .inner-hero {
+    position: relative;
     padding-top: 138px;
     padding-bottom: 80px;
     background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
     color: var(--text-white);
+    overflow: hidden;
+}
+
+.inner-hero .container {
+    position: relative;
+    z-index: 3;
 }
 
 .inner-hero-grid {
@@ -1911,5 +1954,135 @@ textarea.form-input {
     }
     .carousel-nav-btn {
         display: none;
+    }
+}
+
+
+/* ==========================================================================
+   HIGH-TECH MOTION: SPOTLIGHT CARDS, SCROLL REVEAL & PRECISION CURSOR
+   ========================================================================== */
+.solution-card,
+.service-card,
+.feature-box-card,
+.partner-card,
+.case-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.solution-card::after,
+.service-card::after,
+.feature-box-card::after,
+.partner-card::after,
+.case-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        420px circle at var(--mx, -500px) var(--my, -500px),
+        rgba(40, 115, 255, 0.11),
+        transparent 60%
+    );
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.service-card::after,
+.solution-card.eco-featured::after {
+    background: radial-gradient(
+        420px circle at var(--mx, -500px) var(--my, -500px),
+        rgba(96, 165, 250, 0.18),
+        transparent 60%
+    );
+}
+
+.solution-card:hover::after,
+.service-card:hover::after,
+.feature-box-card:hover::after,
+.partner-card:hover::after,
+.case-card:hover::after {
+    opacity: 1;
+}
+
+/* Scroll-triggered Reveal Motion */
+.reveal-item {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-item.revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ECO Pipeline Animated Pulse */
+.pipeline-arrow {
+    position: relative;
+    animation: arrowPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes arrowPulse {
+    0%, 100% { opacity: 0.55; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(4px); color: var(--i2-coral); }
+}
+
+.pipeline-node-eco {
+    animation: ecoGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes ecoGlow {
+    0%, 100% { box-shadow: 0 12px 30px rgba(255, 85, 68, 0.28); }
+    50% { box-shadow: 0 14px 40px rgba(255, 85, 68, 0.5); }
+}
+
+/* Precision Tech Cursor Reticle (Desktop Pointer Only) */
+@media (pointer: fine) {
+    .tech-cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 30px;
+        height: 30px;
+        border: 1.5px solid rgba(40, 115, 255, 0.55);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate3d(-100px, -100px, 0);
+        transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .tech-cursor-ring.active {
+        width: 44px;
+        height: 44px;
+        border-color: var(--i2-coral);
+        background-color: rgba(255, 85, 68, 0.06);
+    }
+
+    .tech-cursor-dot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 5px;
+        background-color: var(--i2-coral);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate3d(-100px, -100px, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal-item {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+    .tech-cursor-ring, .tech-cursor-dot {
+        display: none !important;
     }
 }
